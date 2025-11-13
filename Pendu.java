@@ -6,6 +6,8 @@ public class Pendu {
             "Avion", "Voiture", "Bateau", "Locomotive", "Velo", "Moto"
     };
 
+    public static String alphabet = "abcdefghijklmnopqrstuvwxyz";
+    public static char[] alphabet_array = alphabet.toCharArray();
     public static Scanner scan = new Scanner(System.in);
     public static int error = 0;
 
@@ -14,6 +16,7 @@ public class Pendu {
         boolean rejouer = true;
 
         while (rejouer) {
+            error = 0;
             int randomNum = (int) (Math.random() * words.length);
             String word = words[randomNum].toLowerCase();
             int length = word.length();
@@ -43,33 +46,46 @@ public class Pendu {
                     continue;
                 }
 
-                char letter = input.charAt(0);
-                boolean found = false;
-
-                for (int y = 0; y < length; y++) {
-                    if (word.charAt(y) == letter) {
-                        hidden_word[y] = letter;
-                        found = true;
+                boolean inArray = false;
+                for (int x = 0; x < alphabet.length(); x++) {
+                    if (input.equals(String.valueOf(alphabet_array[x]))) {
+                        inArray = true;
                     }
                 }
 
-                if (!found) {
-                    error++;
-                    System.out.println("Lettre incorrecte !");
+                if (inArray) {
+
+                    char letter = input.charAt(0);
+                    boolean found = false;
+
+                    for (int y = 0; y < length; y++) {
+                        if (word.charAt(y) == letter) {
+                            hidden_word[y] = letter;
+                            found = true;
+                        }
+                    }
+
+                    if (!found) {
+                        error++;
+                        System.out.println("Lettre incorrecte !");
+                    }
+
+                    display(hidden_word);
+
+                    if (error == 7) {
+                        System.out.println("Vous avez perdu !");
+                        System.out.println("Le mot était : " + word);
+                        break;
+                    }
+
+                    if (checkWin(hidden_word)) {
+                        System.out.println("Bravo ! Vous avez trouvé le mot : " + word);
+                        break;
+                    }
+                } else {
+                    System.out.println("Veuillez saisir une lettre de l'alphabet.");
                 }
 
-                display(hidden_word);
-
-                if (error == 7) {
-                    System.out.println("Vous avez perdu !");
-                    System.out.println("Le mot était : " + word);
-                    break;
-                }
-
-                if (checkWin(hidden_word)) {
-                    System.out.println("Bravo ! Vous avez trouvé le mot : " + word);
-                    break;
-                }
             }
 
             System.out.print("Souhaitez-vous rejouer ? (Y/N) : ");
@@ -98,7 +114,8 @@ public class Pendu {
             System.out.print(c + " ");
         }
         System.out.println();
-        display_hangman(error);;
+        display_hangman(error);
+        ;
     }
 
     public static void display_hangman(int error) {
